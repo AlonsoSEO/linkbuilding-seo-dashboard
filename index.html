@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Dashboard - Toptal 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--surface2:#f0efe9;--border:rgba(0,0,0,0.08);--border-s:rgba(0,0,0,0.14);--text:#1a1916;--t2:#6b6960;--t3:#a8a69e;--teal:#0f8a6e;--blue:#185fa5;--amber:#c47a1a;--purple:#6b3fa0;--pink:#d44d8a;--r:10px;--rl:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+.hdr{background:var(--text);color:#fff;padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.hdr-l{display:flex;align-items:center;gap:12px}
+.hdr-logo{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.15);padding:3px 9px;border-radius:4px}
+.hdr-title{font-size:15px;font-weight:500}
+.hdr-meta{font-size:11px;color:rgba(255,255,255,.35);font-family:"DM Mono",monospace}
+.hdr-src{font-size:10px;color:rgba(255,255,255,.35);font-family:"DM Mono",monospace;letter-spacing:.05em}
+.main{max-width:1140px;margin:0 auto;padding:2rem 1.5rem}
+.sec-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:10px}
+.proj-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.75rem}
+.proj-btn{display:flex;align-items:center;gap:8px;padding:7px 15px;border-radius:40px;border:1px solid var(--border-s);background:var(--surface);color:var(--t2);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .14s}
+.proj-btn:hover{border-color:var(--text);color:var(--text)}
+.proj-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.proj-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1.5rem}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem}
+.metric-val{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.metric-sub{font-size:11px;color:var(--teal);font-weight:500;margin-top:1px}
+.metric-lbl{font-size:10px;color:var(--t3);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.tab-bar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1.25rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+.tab-btn{font-family:"DM Sans",sans-serif;font-size:12px;font-weight:500;padding:5px 12px;border-radius:40px;border:1px solid transparent;background:transparent;color:var(--t2);cursor:pointer;transition:all .12s}
+.tab-btn:hover{background:var(--surface2);color:var(--text)}
+.tab-btn.active{background:var(--text);color:#fff}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem 1.5rem;margin-bottom:1rem}
+.card-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:10px}
+.source-tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.tag-gsc{background:#e8f0fe;color:#1a73e8}
+.tag-ga4{background:#fce8b2;color:#b06000}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-bottom:12px}
+.leg{display:flex;align-items:center;gap:5px}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.insight{background:var(--surface2);border-radius:var(--r);padding:.7rem 1rem;font-size:12px;color:var(--t2);margin-top:12px;line-height:1.7}
+.insight strong{color:var(--text);font-weight:600}
+.tl-toggle{display:flex;gap:4px}
+.tl-btn{font-family:"DM Mono",monospace;font-size:11px;font-weight:500;padding:4px 11px;border-radius:6px;border:1px solid var(--border-s);background:var(--surface);color:var(--t2);cursor:pointer;transition:all .12s}
+.tl-btn:hover{border-color:var(--text);color:var(--text)}
+.tl-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.chart-scroll-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;cursor:grab}
+.chart-scroll-wrap:active{cursor:grabbing}
+.chart-scroll-inner{position:relative;height:280px;min-width:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);padding:6px 8px;border-bottom:1px solid var(--border)}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--surface2)}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px}
+.mono{font-family:"DM Mono",monospace;font-size:11px}
+.pos-badge{display:inline-block;font-family:"DM Mono",monospace;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;min-width:36px;text-align:center}
+.pos-good{background:#e1f5ee;color:#085041}
+.pos-mid{background:#faeeda;color:#854f0b}
+.pos-low{background:#fcebeb;color:#a32d2d}
+.ga4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.ga4-card{background:var(--surface2);border-radius:var(--r);padding:.85rem 1rem;text-align:center}
+.ga4-val{font-size:20px;font-weight:600;color:var(--text)}
+.ga4-lbl{font-size:10px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+
+.kw-pill{font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;border:1px solid var(--border-s);background:var(--surface);color:var(--t2);cursor:pointer;transition:all .12s}
+.kw-pill:hover{border-color:var(--text);color:var(--text)}
+.kw-pill.active{color:#fff;border-color:transparent}
+.footer{text-align:center;padding:2rem;font-size:11px;color:var(--t3);font-family:"DM Mono",monospace;border-top:1px solid var(--border);margin-top:1rem}
+@media(max-width:640px){.metric-grid,.ga4-grid{grid-template-columns:repeat(2,1fr)}.main{padding:1.25rem 1rem}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-l">
+    <span class="hdr-logo">Toptal</span>
+    <span class="hdr-title">SEO Link Building Dashboard</span>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+    <span class="hdr-meta">Alonso - 2026 YTD (Jan 1 - May 20)</span>
+    <span class="hdr-src">Data sources: Google Search Console + Google Analytics 4</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sec-lbl">Select project</div>
+  <div class="proj-bar" id="projBar"></div>
+
+  <div class="metric-grid">
+    <div class="metric">
+      <div class="metric-val" id="m1">-</div>
+      <div class="metric-lbl">GSC clicks (2026)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" id="m2">-</div>
+      <div class="metric-sub" id="m2s"></div>
+      <div class="metric-lbl">Avg position (current)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" id="m3">-</div>
+      <div class="metric-lbl">GA4 sessions (2026 YTD)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val" id="m4">-</div>
+      <div class="metric-lbl">Links built (your work)</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('traffic',this)">Traffic overview</button>
+    <button class="tab-btn" onclick="switchTab('position',this)">Page position</button>
+    <button class="tab-btn" onclick="switchTab('keywords',this)">Keyword overview</button>
+    <button class="tab-btn" onclick="switchTab('kwtrack',this)">Keyword tracking</button>
+    <button class="tab-btn" onclick="switchTab('analytics',this)">GA4 analytics</button>
+    <button class="tab-btn" onclick="switchTab('links',this)">Link breakdown</button>
+  </div>
+
+  <!-- Tab: Clicks & impressions -->
+  <div id="tab-traffic" class="tab-content active">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div style="display:flex;align-items:center">
+          <div class="card-lbl" style="margin-bottom:0" id="lbl-traffic">Clicks vs impressions</div>
+          <span class="source-tag tag-gsc">GSC</span>
+        </div>
+        <div class="tl-toggle">
+          <button class="tl-btn active" onclick="setTL('t','day',this)">Day</button>
+          <button class="tl-btn" onclick="setTL('t','week',this)">Week</button>
+          <button class="tl-btn" onclick="setTL('t','month',this)">Month</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg"><span class="leg-sq" id="ll-sessions" style="background:var(--teal)"></span>GA4 organic sessions</span>
+        <span class="leg"><span class="leg-sq" style="background:#8b5cf6"></span>Impressions <span style="font-size:10px;opacity:.6">(right axis)</span></span>
+        <span class="leg"><span class="leg-sq" style="background:var(--blue)"></span>GSC clicks <span style="font-size:10px;opacity:.6">(bars)</span></span>
+        <span class="leg"><span class="leg-sq" id="ll-link" style="background:var(--teal)"></span>Link acquired <span style="font-size:10px;opacity:.6">(bars)</span></span>
+      </div>
+      <div class="chart-scroll-wrap" id="sw-t"><div class="chart-scroll-inner" id="si-t"><canvas id="trafficChart"></canvas></div></div>
+      <div class="insight" id="ins-traffic"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Page position -->
+  <div id="tab-position" class="tab-content">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div style="display:flex;align-items:center">
+          <div class="card-lbl" style="margin-bottom:0" id="lbl-pos">Average keyword position over time</div>
+          <span class="source-tag tag-gsc">GSC</span>
+        </div>
+        <div class="tl-toggle">
+          <button class="tl-btn active" onclick="setTL('p','day',this)">Day</button>
+          <button class="tl-btn" onclick="setTL('p','week',this)">Week</button>
+          <button class="tl-btn" onclick="setTL('p','month',this)">Month</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg"><span class="leg-sq" style="background:var(--teal)"></span>Avg position (lower = better)</span>
+        <span class="leg"><span class="leg-sq" id="ll-plink" style="background:var(--blue)"></span>Link acquired</span>
+      </div>
+      <div class="chart-scroll-wrap" id="sw-p"><div class="chart-scroll-inner" id="si-p"><canvas id="posChart"></canvas></div></div>
+      <div class="insight" id="ins-pos"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Keyword overview -->
+  <div id="tab-keywords" class="tab-content">
+    <div class="card">
+      <div style="display:flex;align-items:center;margin-bottom:14px">
+        <div class="card-lbl" style="margin-bottom:0" id="lbl-kw">Top ranking keywords</div>
+        <span class="source-tag tag-gsc">GSC</span>
+      </div>
+      <div id="kw-table-wrap"></div>
+    </div>
+  </div>
+
+
+  <!-- Tab: Keyword tracking -->
+  <div id="tab-kwtrack" class="tab-content">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div style="display:flex;align-items:center">
+          <div class="card-lbl" style="margin-bottom:0" id="lbl-kwtrack">Keyword position tracking over time</div>
+          <span class="source-tag tag-gsc">GSC</span>
+        </div>
+        <div class="tl-toggle">
+          <button class="tl-btn active" onclick="setTL('kw','day',this)">Day</button>
+          <button class="tl-btn" onclick="setTL('kw','week',this)">Week</button>
+          <button class="tl-btn" onclick="setTL('kw','month',this)">Month</button>
+        </div>
+      </div>
+      <div class="kw-pills" id="kwPills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px"></div>
+      <div class="legend">
+        <span class="leg"><span class="leg-sq" id="kw-leg-sq" style="background:var(--blue)"></span><span id="kw-leg-lbl">Selected keyword — position</span></span>
+        <span class="leg"><span class="leg-sq" id="kw-leg-sq2" style="background:rgba(24,95,165,0.3)"></span><span>Clicks (right axis)</span></span>
+        <span class="leg"><span class="leg-sq" id="ll-kwlink" style="background:var(--teal)"></span>Link acquired</span>
+      </div>
+      <div class="chart-scroll-wrap" id="sw-kw"><div class="chart-scroll-inner" id="si-kw"><canvas id="kwChart"></canvas></div></div>
+      <div class="insight" id="ins-kwtrack"></div>
+    </div>
+  </div>
+  <!-- Tab: GA4 analytics -->
+  <div id="tab-analytics" class="tab-content">
+    <div class="card">
+      <div style="display:flex;align-items:center;margin-bottom:14px">
+        <div class="card-lbl" style="margin-bottom:0" id="lbl-ga4">Organic landing page performance</div>
+        <span class="source-tag tag-ga4">GA4</span>
+      </div>
+      <div class="ga4-grid" id="ga4-grid"></div>
+      <div class="insight" id="ins-ga4"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;margin-bottom:10px">
+        <div class="card-lbl" style="margin-bottom:0">GSC vs GA4 — clicks vs sessions comparison</div>
+      </div>
+      <div class="insight" id="ins-compare" style="margin-top:0"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Link breakdown -->
+  <div id="tab-links" class="tab-content">
+    <div class="card">
+      <div class="card-lbl" id="lbl-bd">Your acquired links</div>
+      <table class="tbl">
+        <thead><tr><th>Date</th><th>DR</th><th>Anchor text</th><th>Value</th><th>Adj. pts</th></tr></thead>
+        <tbody id="bd-body"></tbody>
+      </table>
+      <div class="insight" id="ins-bd"></div>
+    </div>
+  </div>
+</div>
+<div class="footer">Google Search Console + Google Analytics 4 - Toptal SEO - Alonso - 2026</div>
+
+<script>
+const GSC={"shopify":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"clicks":[2,1,0,5,6,4,2,3,1,1,3,3,5,1,2,2,1,0,2,5,6,5,5,2,4,4,2,6,8,2,4,2,4,1,3,4,1,3,4,8,2,9,8,9,3,2,2,2,4,5,3,4,2,6,4,3,6,7,4,2,5,6,6,7,1,4,3,5,5,6,3,0,3,6,3,4,4,2,4,4,1,0,3,1,5,0,1,4,3,5,3,7,4,6,0,2,5,5,3,5,5,4,7,4,6,8,5,2,2,6,5,4,6,4,2,4,5,9,7,5,2,2,3,1,4,1,6,1,0,8,13,3,2,9,3,3,4,3],"impressions":[2006,1915,1375,1900,2247,2063,2798,3041,2790,2534,2523,2719,2523,2564,2295,2555,2278,2475,2749,2844,3043,3224,2595,2691,2794,3201,3394,3632,3075,3034,2434,2844,3166,2718,2982,3139,2600,2159,2577,3245,3471,3543,3428,2657,2436,2626,2938,2104,1907,2738,2817,2765,2849,3297,3387,3672,3608,3496,2612,2573,2790,2143,2269,2555,2147,2125,2412,2795,2540,2389,1935,1356,1410,1620,2550,2125,2264,2497,2296,2276,2071,2253,2104,1825,2109,2196,2149,2214,2480,1671,1715,2130,2312,2439,1970,1781,2442,3032,2954,2716,3014,3839,3798,3224,3167,2836,2684,2792,2853,2917,2827,2806,2511,2204,2396,2596,2559,2414,2707,2427,2071,2195,1951,2549,1820,1985,1563,2220,2539,2104,2716,2684,2754,2290,1849,1794,1603,1804],"pos":[18.5,19.5,17.2,17.9,16.7,15.6,17.9,18.0,19.3,18.5,17.5,15.2,16.6,18.1,16.7,17.7,16.6,17.2,16.2,15.8,15.7,15.7,15.8,16.3,15.9,15.7,16.5,16.6,14.7,15.8,15.2,16.0,14.4,13.0,13.5,13.9,13.3,13.5,13.3,14.3,16.5,16.7,16.4,15.3,14.5,14.4,14.0,13.1,14.0,13.3,14.3,14.3,14.2,12.5,13.5,13.2,12.4,13.8,13.0,13.3,11.1,13.7,10.7,10.4,10.7,10.2,10.8,11.3,10.5,11.3,13.4,10.7,9.8,10.4,10.0,10.9,11.8,12.0,11.2,12.6,12.0,11.5,11.1,9.9,10.3,10.5,11.6,12.1,11.9,10.3,10.4,9.2,9.1,10.2,11.1,10.1,9.4,9.8,10.2,9.9,9.8,7.9,9.5,9.4,9.9,10.1,10.4,10.7,9.8,10.0,10.1,10.7,10.7,10.9,11.7,11.0,11.4,11.9,10.7,11.7,11.3,11.5,11.6,9.6,11.0,10.7,11.0,11.6,12.7,12.8,12.2,12.1,11.6,10.9,10.2,10.8,10.2,10.3]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"clicks":[8,20,14,29,28,20,41,22,32,32,28,22,14,28,29,34,31,33,21,37,3],"impressions":[7196,17996,17409,19940,21614,19341,21406,18118,22645,16441,14045,16079,14850,14717,19778,21354,18257,16324,14780,15690,1804],"pos":[18.3,17.6,16.9,15.9,15.8,13.6,15.4,13.9,13.1,11.1,11.1,11.5,11.0,10.3,9.6,10.0,10.7,11.4,11.3,11.1,10.3]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"clicks":[97,115,106,140,68],"impressions":[81311,81781,68139,80062,38491],"pos":[16.8,14.1,11.2,10.3,11.2]},"queries":[{"kw":"shopify developer","clicks":79,"impressions":26400,"ctr":0.3,"pos":11.2},{"kw":"shopify developers","clicks":23,"impressions":19827,"ctr":0.1,"pos":7.5},{"kw":"shopify freelancer","clicks":20,"impressions":1875,"ctr":1.1,"pos":11.4},{"kw":"freelance shopify developer","clicks":10,"impressions":2111,"ctr":0.5,"pos":8.0},{"kw":"shopify developer freelancer","clicks":9,"impressions":183,"ctr":4.9,"pos":7.5},{"kw":"hire shopify developer","clicks":8,"impressions":10982,"ctr":0.1,"pos":8.0},{"kw":"shopify experts","clicks":5,"impressions":10030,"ctr":0.1,"pos":15.8},{"kw":"hire shopify developers","clicks":5,"impressions":9242,"ctr":0.1,"pos":6.2},{"kw":"shopify website developer","clicks":4,"impressions":6412,"ctr":0.1,"pos":18.7},{"kw":"shopify expert","clicks":4,"impressions":5295,"ctr":0.1,"pos":20.5}]},"smm":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"clicks":[1,0,0,0,1,0,5,6,8,1,1,5,1,2,7,4,1,0,14,4,8,7,11,4,5,5,6,5,9,8,3,3,10,3,8,5,5,4,1,7,8,12,4,7,0,7,6,5,7,7,9,2,2,4,8,5,5,1,2,1,9,4,2,5,0,1,2,5,4,4,4,3,0,0,5,8,9,7,7,0,4,11,11,2,2,3,3,3,2,3,1,1,1,2,3,3,3,2,1,2,1,3,2,3,3,4,2,3,1,4,1,3,0,0,2,2,2,5,0,2,4,1,2,2,3,0,0,2,2,0,0,0,0,3,1,1,1,0],"impressions":[630,538,504,633,718,685,755,878,901,751,792,720,758,707,713,686,615,678,889,848,900,1052,903,762,850,961,926,926,999,983,770,843,1102,829,957,1034,880,664,752,1063,1038,1133,1099,907,660,639,428,822,1195,1326,1083,833,878,1020,1012,907,756,678,549,702,773,636,715,774,827,659,610,846,1179,754,542,331,248,362,829,924,944,900,851,757,766,884,950,913,969,795,736,792,904,963,1163,867,764,707,688,830,831,800,769,720,645,745,854,879,841,757,711,688,627,739,622,791,707,800,583,730,746,650,712,654,765,565,612,972,698,841,744,644,590,619,713,659,754,669,622,507,504,661],"pos":[16.3,16.9,14.9,13.9,14.3,13.3,14.5,14.4,16.2,17.9,16.4,16.2,14.3,15.8,14.6,17.2,19.1,16.9,17.5,15.8,16.7,15.1,14.5,15.6,14.1,15.4,15.0,14.3,13.2,15.3,14.3,14.6,15.0,14.2,13.7,14.9,16.1,15.3,15.7,14.9,13.6,14.2,14.4,13.3,14.0,13.2,14.8,14.4,13.0,13.2,12.5,12.3,12.4,12.8,12.3,14.4,11.8,12.3,13.8,11.9,12.0,11.2,9.7,9.4,9.4,11.3,11.8,11.0,10.3,14.8,9.5,8.7,8.8,9.5,8.7,12.6,12.6,11.4,10.5,12.4,12.1,10.7,9.8,10.5,11.0,11.2,9.7,11.2,10.9,9.6,10.4,10.2,11.0,9.7,9.7,11.6,9.2,10.7,9.6,9.5,9.4,10.3,10.2,9.6,10.3,11.4,11.8,10.9,13.2,11.8,11.1,11.7,12.2,11.7,11.0,11.9,11.7,11.7,11.9,11.6,12.7,12.9,14.4,13.2,13.2,13.7,13.1,14.4,14.2,15.2,14.5,14.3,14.3,14.0,13.5,13.1,13.8,14.5]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"clicks":[1,22,20,53,39,36,45,38,26,23,20,40,35,13,15,18,12,16,9,6,0],"impressions":[2305,5480,4877,6204,6408,6218,6539,6565,5624,4994,4262,5971,6039,6056,5340,5357,4972,4704,5108,4428,661],"pos":[15.5,15.3,16.3,15.6,14.6,15.0,13.9,13.2,12.8,10.7,10.4,11.5,10.6,10.2,10.0,11.1,11.6,12.4,13.9,13.9,14.5]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"clicks":[132,147,124,62,22],"impressions":[24431,25087,23835,22620,12139],"pos":[15.5,13.8,10.8,10.9,13.8]},"queries":[{"kw":"hire social media manager","clicks":97,"impressions":17683,"ctr":0.6,"pos":10.4},{"kw":"freelance social media manager for hire","clicks":82,"impressions":775,"ctr":10.6,"pos":5.4},{"kw":"social media manager for hire","clicks":41,"impressions":6885,"ctr":0.6,"pos":9.2},{"kw":"hire freelance social media manager","clicks":34,"impressions":2157,"ctr":1.6,"pos":5.8},{"kw":"freelance social media manager","clicks":24,"impressions":12549,"ctr":0.2,"pos":26.8},{"kw":"hire a social media manager","clicks":20,"impressions":9532,"ctr":0.2,"pos":10.7},{"kw":"social media managers for hire","clicks":14,"impressions":1866,"ctr":0.8,"pos":9.7},{"kw":"social media manager hire","clicks":12,"impressions":642,"ctr":1.9,"pos":9.6},{"kw":"hire social media manager for small business","clicks":11,"impressions":2076,"ctr":0.5,"pos":10.3},{"kw":"social media manager freelance","clicks":10,"impressions":1464,"ctr":0.7,"pos":19.5}]},"webflow":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"clicks":[1,0,2,1,1,0,2,3,0,2,1,0,5,2,2,6,1,0,3,0,2,4,1,2,0,3,1,2,1,5,0,1,4,3,1,2,3,1,1,2,3,4,4,1,0,1,3,6,4,2,3,0,0,3,1,0,4,4,2,2,1,1,2,0,0,1,1,0,1,1,1,1,1,0,5,2,4,2,0,0,0,0,1,2,0,0,1,0,1,1,0,1,1,0,0,1,0,2,1,2,1,0,0,1,0,0,3,0,0,2,1,2,0,1,1,3,0,3,0,0,0,1,0,0,3,2,1,0,1,2,0,1,1,1,0,1,1,0],"impressions":[543,554,445,577,661,745,767,854,836,877,876,915,875,842,984,906,753,891,943,857,792,1031,881,758,856,1003,952,837,931,1102,801,921,1037,916,924,1050,975,807,873,1033,938,856,916,867,685,819,961,871,833,913,1031,779,844,964,953,936,1068,1081,933,1094,1009,1061,964,984,908,870,808,828,738,652,667,759,801,723,970,762,602,574,493,526,507,492,727,790,817,754,788,780,853,708,802,728,575,526,587,618,610,619,720,697,556,648,671,725,589,615,669,548,634,716,681,683,624,607,565,647,887,575,557,539,695,534,582,710,613,605,682,519,509,671,696,622,699,741,709,652,631,938],"pos":[23.8,23.8,24.6,24.5,22.5,19.1,19.8,21.5,18.5,21.9,20.4,19.9,18.6,17.4,17.9,20.2,21.4,20.9,21.2,20.8,20.0,19.5,20.2,21.5,20.2,19.9,18.5,20.5,17.8,17.5,20.0,19.6,18.2,14.7,14.3,14.9,15.4,14.8,19.0,14.8,16.0,15.8,17.9,16.9,16.3,15.0,15.6,16.3,16.7,16.3,15.3,16.8,17.0,16.0,14.7,16.2,15.2,16.7,16.2,15.1,15.9,14.9,14.5,15.9,15.7,15.7,18.1,13.1,13.4,13.6,15.4,17.0,22.9,20.7,21.4,23.4,21.6,19.3,20.1,18.9,19.5,17.1,19.3,19.9,21.7,22.8,24.4,22.7,19.2,19.7,18.1,20.9,21.4,18.0,18.2,19.1,18.8,18.3,17.9,18.7,18.3,19.1,18.2,16.5,17.9,19.2,20.2,21.4,20.7,20.9,21.6,21.4,22.2,22.6,23.9,23.4,29.4,24.5,22.9,20.9,16.9,20.0,22.1,19.3,21.0,21.1,19.4,20.0,20.2,22.6,23.4,23.0,23.9,22.3,21.3,23.9,24.2,22.9]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"clicks":[4,9,16,12,13,15,15,18,16,6,5,13,4,4,7,4,10,4,9,5,0],"impressions":[2119,5616,6166,6118,6547,6582,6114,6232,7029,6604,5168,4434,5148,4779,4468,4451,4523,4369,4309,4750,938],"pos":[24.2,20.5,19.5,20.5,19.1,15.9,16.1,16.3,15.7,15.8,16.6,20.6,21.1,19.4,18.6,19.2,22.3,22.4,20.5,23.1,22.9]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"clicks":[53,63,32,26,15],"impressions":[25645,25784,24009,19218,11808],"pos":[20.5,16.2,18.5,20.5,21.5]},"queries":[{"kw":"webflow developer","clicks":74,"impressions":25475,"ctr":0.3,"pos":13.0},{"kw":"webflow designer","clicks":61,"impressions":15978,"ctr":0.4,"pos":10.4},{"kw":"webflow designers","clicks":28,"impressions":5301,"ctr":0.5,"pos":8.8},{"kw":"webflow developers","clicks":18,"impressions":5951,"ctr":0.3,"pos":10.4},{"kw":"hire webflow developer","clicks":16,"impressions":4898,"ctr":0.3,"pos":7.5},{"kw":"webflow experts","clicks":15,"impressions":9570,"ctr":0.2,"pos":14.0},{"kw":"webflow website designer","clicks":10,"impressions":3579,"ctr":0.3,"pos":11.9},{"kw":"webflow freelancer","clicks":7,"impressions":2421,"ctr":0.3,"pos":18.8},{"kw":"webflow developer for hire","clicks":5,"impressions":1760,"ctr":0.3,"pos":7.5},{"kw":"best webflow designers","clicks":5,"impressions":304,"ctr":1.6,"pos":8.8}]}}
+;
+const GA4={"shopify":{"sessions_total":571,"active_users":508,"new_users":372,"avg_eng":48.3,"key_events":11,"date_range":"Jan 1 \u2013 May 20, 2026","daily":[2.2,1.1,0.0,5.4,6.5,4.3,2.2,3.3,1.1,1.1,3.3,3.3,5.4,1.1,2.2,2.2,1.1,0.0,2.2,5.4,6.5,5.4,5.4,2.2,4.3,4.3,2.2,6.5,8.7,2.2,4.3,2.2,4.3,1.1,3.3,4.3,1.1,3.3,4.3,8.7,2.2,9.8,8.7,9.8,3.3,2.2,2.2,2.2,4.3,5.4,3.3,4.3,2.2,6.5,4.3,3.3,6.5,7.6,4.3,2.2,5.4,6.5,6.5,7.6,1.1,4.3,3.3,5.4,5.4,6.5,3.3,0.0,3.3,6.5,3.3,4.3,4.3,2.2,4.3,4.3,1.1,0.0,3.3,1.1,5.4,0.0,1.1,4.3,3.3,5.4,3.3,7.6,4.3,6.5,0.0,2.2,5.4,5.4,3.3,5.4,5.4,4.3,7.6,4.3,6.5,8.7,5.4,2.2,2.2,6.5,5.4,4.3,6.5,4.3,2.2,4.3,5.4,9.8,7.6,5.4,2.2,2.2,3.3,1.1,4.3,1.1,6.5,1.1,0.0,8.7,14.1,3.3,2.2,9.8,3.3,3.3,4.3,3.3],"weekly":[8.7,21.7,15.2,31.5,30.4,21.7,44.5,23.9,34.7,34.7,30.4,23.9,15.2,30.4,31.5,36.9,33.7,35.8,22.8,40.2,3.3],"monthly":[105.3,124.8,115.1,152.0,73.8]},"smm":{"sessions_total":395,"active_users":363,"new_users":289,"avg_eng":43.9,"key_events":12,"date_range":"Jan 1 \u2013 May 20, 2026","daily":[0.8,0.0,0.0,0.0,0.8,0.0,4.1,4.9,6.5,0.8,0.8,4.1,0.8,1.6,5.7,3.2,0.8,0.0,11.4,3.2,6.5,5.7,8.9,3.2,4.1,4.1,4.9,4.1,7.3,6.5,2.4,2.4,8.1,2.4,6.5,4.1,4.1,3.2,0.8,5.7,6.5,9.7,3.2,5.7,0.0,5.7,4.9,4.1,5.7,5.7,7.3,1.6,1.6,3.2,6.5,4.1,4.1,0.8,1.6,0.8,7.3,3.2,1.6,4.1,0.0,0.8,1.6,4.1,3.2,3.2,3.2,2.4,0.0,0.0,4.1,6.5,7.3,5.7,5.7,0.0,3.2,8.9,8.9,1.6,1.6,2.4,2.4,2.4,1.6,2.4,0.8,0.8,0.8,1.6,2.4,2.4,2.4,1.6,0.8,1.6,0.8,2.4,1.6,2.4,2.4,3.2,1.6,2.4,0.8,3.2,0.8,2.4,0.0,0.0,1.6,1.6,1.6,4.1,0.0,1.6,3.2,0.8,1.6,1.6,2.4,0.0,0.0,1.6,1.6,0.0,0.0,0.0,0.0,2.4,0.8,0.8,0.8,0.0],"weekly":[0.8,17.8,16.2,43.0,31.6,29.2,36.5,30.8,21.1,18.7,16.2,32.4,28.4,10.5,12.2,14.6,9.7,13.0,7.3,4.9,0.0],"monthly":[107.1,119.2,100.6,50.3,17.8]},"webflow":{"sessions_total":212,"active_users":183,"new_users":114,"avg_eng":48.0,"key_events":5,"date_range":"Jan 1 \u2013 May 20, 2026","daily":[1.1,0.0,2.2,1.1,1.1,0.0,2.2,3.4,0.0,2.2,1.1,0.0,5.6,2.2,2.2,6.7,1.1,0.0,3.4,0.0,2.2,4.5,1.1,2.2,0.0,3.4,1.1,2.2,1.1,5.6,0.0,1.1,4.5,3.4,1.1,2.2,3.4,1.1,1.1,2.2,3.4,4.5,4.5,1.1,0.0,1.1,3.4,6.7,4.5,2.2,3.4,0.0,0.0,3.4,1.1,0.0,4.5,4.5,2.2,2.2,1.1,1.1,2.2,0.0,0.0,1.1,1.1,0.0,1.1,1.1,1.1,1.1,1.1,0.0,5.6,2.2,4.5,2.2,0.0,0.0,0.0,0.0,1.1,2.2,0.0,0.0,1.1,0.0,1.1,1.1,0.0,1.1,1.1,0.0,0.0,1.1,0.0,2.2,1.1,2.2,1.1,0.0,0.0,1.1,0.0,0.0,3.4,0.0,0.0,2.2,1.1,2.2,0.0,1.1,1.1,3.4,0.0,3.4,0.0,0.0,0.0,1.1,0.0,0.0,3.4,2.2,1.1,0.0,1.1,2.2,0.0,1.1,1.1,1.1,0.0,1.1,1.1,0.0],"weekly":[4.5,10.1,17.9,13.5,14.6,16.8,16.8,20.2,17.9,6.7,5.6,14.6,4.5,4.5,7.9,4.5,11.2,4.5,10.1,5.6,0.0],"monthly":[59.4,70.7,35.9,29.2,16.8]}};
+const LINKS={"shopify":[{"date":"2026-02-09","dr":61,"adj":1644,"anchor":"hire a Shopify developer","value":"Very valuable"},{"date":"2026-02-23","dr":48,"adj":928,"anchor":"successful Shopify store","value":"Valuable"},{"date":"2026-03-16","dr":58,"adj":1843,"anchor":"hire a freelance Shopify developer","value":"Very valuable"}],"webflow":[{"date":"2026-02-16","dr":59,"adj":1990,"anchor":"hire Webflow Designers","value":"Very valuable"},{"date":"2026-02-16","dr":44,"adj":1299,"anchor":"Webflow Designers Hiring Guide","value":"Very valuable"},{"date":"2026-02-23","dr":35,"adj":230,"anchor":"hire Webflow Designers","value":"Very valuable"},{"date":"2026-03-09","dr":51,"adj":1990,"anchor":"hire Webflow Designers","value":"Very valuable"},{"date":"2026-03-23","dr":53,"adj":498,"anchor":"hire Webflow designers","value":"Very valuable"},{"date":"2026-05-04","dr":51,"adj":2488,"anchor":"hire Webflow Designers","value":"Very valuable"}],"smm":[{"date":"2026-03-02","dr":55,"adj":1843,"anchor":"hire a freelance social media manager","value":"Very valuable"},{"date":"2026-03-09","dr":65,"adj":2055,"anchor":"how to hire a social media manager","value":"Very valuable"},{"date":"2026-03-16","dr":46,"adj":1299,"anchor":"hire a freelance social media manager","value":"Very valuable"},{"date":"2026-03-23","dr":35,"adj":360,"anchor":"hire a social media manager","value":"Very valuable"},{"date":"2026-04-13","dr":47,"adj":1754,"anchor":"hire a freelance social media manager","value":"Very valuable"},{"date":"2026-04-27","dr":69,"adj":2775,"anchor":"hire a freelance social media manager","value":"Very valuable"}]};
+
+const KW_DATA={"shopify":{"hire shopify developer":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"pos":[10.9,10.1,11.8,11.7,12.8,11.1,11.1,12.4,12.2,12.1,11.5,12.0,10.9,11.2,10.7,10.4,11.0,11.5,10.3,10.3,10.4,9.5,9.1,9.5,9.7,8.9,9.3,9.1,10.6,10.2,9.9,9.9,9.2,8.5,9.4,8.9,8.8,8.7,8.9,9.9,8.7,10.3,8.9,8.9,8.6,7.4,8.5,7.9,12.1,9.0,8.6,8.6,9.7,9.9,8.9,9.9,9.8,8.9,8.4,7.3,8.5,8.1,6.6,7.9,6.6,7.2,7.3,7.8,6.6,6.9,10.9,12.9,9.0,11.0,7.9,7.9,9.4,8.1,7.6,7.9,8.3,7.8,7.9,7.8,7.6,7.1,7.1,6.7,6.4,6.3,6.6,7.4,6.5,6.5,6.1,6.0,6.3,5.9,5.9,5.2,5.3,4.9,5.0,5.1,5.6,5.0,4.4,5.5,5.0,5.0,5.2,4.7,4.7,4.8,6.1,5.3,5.5,4.2,5.2,4.3,3.8,4.0,4.4,4.8,5.1,6.0,5.4,4.8,6.3,5.7,6.4,5.6,5.6,5.6,5.3,6.0,5.3,6.0],"clicks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0],"impressions":[42,55,30,44,54,42,66,106,79,70,51,47,54,50,49,40,54,70,72,70,71,73,59,49,66,58,75,93,73,48,68,65,70,68,84,88,79,59,88,89,69,103,80,77,67,75,84,76,67,62,57,68,53,73,93,98,69,75,50,77,69,61,63,56,45,54,61,84,70,51,52,26,45,45,56,67,72,68,70,53,77,61,88,71,81,75,52,78,98,84,54,59,80,95,82,59,82,91,110,80,117,102,97,104,119,79,88,92,128,89,86,102,72,77,81,67,88,67,93,62,50,83,102,107,88,93,79,88,75,69,101,81,95,96,75,59,71,79]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"pos":[11.1,11.9,11.1,9.8,9.7,8.9,9.0,9.2,9.0,7.5,9.3,8.2,7.4,6.5,5.6,5.1,5.1,4.5,5.4,5.7,6.0],"clicks":[0,0,0,0,2,0,1,1,0,0,0,0,0,0,1,0,0,0,1,2,0],"impressions":[171,468,364,460,480,536,560,467,535,409,373,463,506,552,641,707,574,545,599,578,79]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"pos":[10.7,9.1,7.9,5.4,5.3],"clicks":[2,2,0,1,3],"impressions":[1878,2086,2010,2602,1491]}},"shopify developer":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"pos":[16.6,19.2,16.3,20.2,20.8,19.6,19.4,20.0,20.2,20.1,19.7,19.9,18.2,18.2,15.7,18.3,17.2,17.6,18.0,16.6,14.9,16.4,17.5,17.7,17.3,16.2,16.7,16.4,16.6,16.9,16.4,14.6,14.0,13.6,14.0,9.0,10.1,11.7,12.7,11.6,11.1,11.1,10.3,9.2,8.1,7.3,8.6,15.0,18.3,11.1,11.1,9.9,10.6,9.6,10.2,10.2,8.3,13.0,11.6,15.7,13.1,18.9,6.8,7.1,9.5,9.8,9.2,11.2,9.2,8.0,11.4,7.4,4.5,7.3,6.4,13.1,8.9,8.9,7.4,8.3,8.8,6.7,14.5,8.9,8.0,6.5,8.5,9.0,10.6,11.2,12.7,7.7,7.7,8.3,14.4,12.4,8.5,8.6,9.2,5.7,5.4,5.0,5.9,6.0,6.5,6.5,7.2,8.2,5.8,5.7,5.3,5.6,7.2,6.7,5.8,5.4,6.6,7.6,7.7,6.9,7.0,7.4,17.4,17.2,18.5,19.5,18.4,7.2,7.3,6.8,6.9,6.8,8.1,9.2,9.3,9.9,7.4,10.7],"clicks":[0,0,0,0,1,0,0,1,0,0,3,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,1,1,0,0,0,2,0,0,0,3,0,1,1,0,0,0,1,0,2,0,1,1,0,1,1,0,0,2,0,0,3,0,0,0,0,1,0,0,1,1,0,0,2,1,1,0,0,0,1,0,0,0,1,1,0,2,3,0,1,0,1,0,0,1,1,0,1,1,3,2,0,1,0,1,0,0,0,2,0,0,4,2,1,1,1,0,1,2,0],"impressions":[170,81,95,90,97,111,118,173,156,131,140,116,172,134,141,137,135,144,165,149,153,205,111,137,153,145,176,177,171,152,131,154,160,141,168,315,212,145,160,191,241,216,268,185,171,223,218,172,166,208,172,180,186,239,222,213,265,164,148,165,196,123,163,197,127,89,149,138,162,171,124,172,77,141,181,117,128,162,169,153,195,201,126,117,189,202,120,147,153,97,63,154,157,180,108,58,176,181,198,173,249,255,255,241,317,280,231,193,284,278,326,259,253,232,182,216,251,239,236,256,229,198,122,117,104,111,127,205,249,235,275,265,272,232,151,107,146,38]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"pos":[18.1,20.0,17.9,16.9,16.3,12.2,9.8,12.1,11.2,10.6,8.4,8.8,8.9,10.4,7.8,6.6,6.0,8.7,13.6,8.2,10.7],"clicks":[0,5,1,2,1,1,3,2,5,3,6,5,2,5,2,7,4,8,6,8,0],"impressions":[436,926,979,1073,1106,1301,1495,1302,1416,1044,985,1105,1102,912,1290,1801,1746,1531,1148,1448,38]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"pos":[17.9,11.3,9.5,7.4,10.8],"clicks":[9,11,17,23,16],"impressions":[4366,5503,4651,6481,3183]}}},"webflow":{"hire webflow designer":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"pos":[8.0,8.2,7.5,8.0,null,8.0,8.0,14.1,8.4,8.5,7.8,8.2,21.1,6.8,null,7.9,7.6,22.3,7.2,8.3,null,7.8,7.4,8.0,7.3,7.6,6.7,5.0,6.4,6.8,6.8,6.0,6.3,5.3,6.1,6.2,6.1,6.1,6.5,6.8,null,null,8.0,8.4,7.3,7.9,5.0,null,7.0,7.0,7.9,6.3,5.8,7.3,8.8,5.0,7.6,6.3,5.2,5.0,8.2,7.3,8.3,6.0,7.8,null,8.6,null,8.5,null,null,7.1,6.6,6.2,4.5,5.4,6.5,6.3,6.9,7.0,7.0,7.7,7.8,7.7,7.4,7.3,6.7,6.7,7.7,7.5,5.3,6.0,6.2,6.8,7.0,null,7.3,5.3,6.0,6.0,6.3,7.0,7.0,5.8,null,5.9,6.7,6.2,6.8,7.0,7.4,5.3,6.5,6.8,6.3,6.1,5.7,5.0,null,6.5,7.8,8.0,6.7,7.1,7.4,null,7.0,6.9,6.0,6.5,6.2,5.7,null,4.8,5.8,6.3,5.8,6.7],"clicks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"impressions":[3,6,4,2,0,10,6,14,17,12,14,8,7,6,0,9,9,6,6,7,0,6,11,3,3,8,7,5,5,13,11,12,9,7,8,5,10,7,4,8,0,0,7,10,3,7,3,0,3,3,7,3,4,11,8,3,5,12,4,4,4,6,3,3,4,0,11,0,4,0,0,7,5,5,10,8,4,3,10,7,7,3,5,3,5,9,6,3,3,4,13,4,5,5,2,0,7,3,3,5,7,5,8,4,0,7,9,5,6,3,11,3,4,5,7,9,3,4,0,2,51,11,7,10,14,0,3,8,8,8,4,6,0,5,13,7,9,3]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"pos":[7.9,9.1,12.3,7.7,6.5,6.1,7.7,6.5,6.5,7.7,7.1,6.2,7.3,6.6,6.3,6.4,6.5,6.6,6.8,5.8,6.7],"clicks":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"impressions":[15,73,45,36,61,50,35,23,47,31,21,49,34,36,30,39,42,78,51,44,3]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"pos":[8.8,6.6,7.0,6.3,6.5],"clicks":[0,0,0,0,0],"impressions":[218,163,146,149,167]}},"webflow designer":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"pos":[9.6,18.1,14.0,13.8,10.5,10.5,10.0,10.8,12.2,15.0,11.4,11.4,9.0,8.2,7.2,8.2,8.5,8.2,8.3,7.9,8.2,8.2,11.2,8.4,8.3,9.5,8.5,8.2,8.8,10.3,9.2,9.3,8.9,8.6,7.0,7.8,9.5,7.0,8.0,7.5,8.4,6.2,8.1,10.1,9.0,7.1,6.3,9.4,8.1,7.0,7.7,7.5,8.4,8.6,11.6,9.0,7.9,9.3,7.0,7.9,8.6,8.1,7.2,7.7,11.0,6.4,9.6,8.3,8.5,9.8,10.2,8.9,7.8,7.1,8.5,10.0,10.5,11.4,14.0,13.4,13.4,12.9,12.2,13.6,13.1,14.2,12.9,12.5,12.6,13.9,11.1,11.7,15.5,10.3,14.2,11.1,12.2,11.5,11.7,13.8,12.4,13.4,11.8,12.3,11.9,12.6,16.1,12.6,13.5,12.8,11.2,11.7,12.4,12.6,10.8,11.1,11.6,11.7,11.7,11.5,10.8,12.0,13.7,11.8,12.7,11.6,12.7,13.6,7.4,7.9,8.0,9.6,11.3,7.4,8.6,9.4,9.9,9.3],"clicks":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"impressions":[19,13,3,24,19,18,4,18,22,33,25,36,32,30,28,36,29,32,34,38,26,51,38,28,31,51,16,25,22,48,46,25,49,27,30,33,43,24,32,64,17,25,28,37,25,31,35,37,14,33,30,15,22,29,23,28,32,26,20,28,37,23,28,23,24,25,13,32,26,34,26,28,20,28,27,21,28,11,20,22,29,18,29,20,14,19,10,24,16,7,14,11,15,19,14,28,21,11,14,22,5,24,20,12,9,7,18,5,21,35,15,14,9,22,12,24,26,14,14,8,12,15,26,19,7,20,9,16,13,29,45,21,14,27,32,18,21,35]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"pos":[13.9,11.5,8.7,8.6,9.1,8.1,8.1,7.8,8.8,8.4,8.7,11.6,13.1,12.8,12.3,13.0,11.8,11.9,11.1,9.2,9.3],"clicks":[1,0,1,1,0,1,1,2,2,0,0,1,1,0,0,0,0,0,1,0,0],"impressions":[59,139,223,246,233,238,227,186,186,173,194,158,134,96,125,92,131,115,113,178,35]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"pos":[10.1,8.2,10.5,12.3,10.4],"clicks":[3,5,3,0,1],"impressions":[875,834,710,483,379]}}},"smm":{"freelance social media manager for hire":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"pos":[null,null,null,null,null,null,null,4.2,4.5,null,null,6.0,5.7,5.3,4.5,5.1,4.0,null,5.2,5.4,4.7,5.8,5.1,null,null,5.9,6.0,5.9,5.8,5.1,null,null,6.0,5.9,7.0,6.8,6.9,null,null,6.6,5.8,5.9,5.9,5.0,null,null,9.0,6.6,3.5,3.8,5.2,null,null,5.1,3.3,6.2,6.4,7.3,null,null,5.8,3.2,4.8,5.8,3.2,null,null,6.4,2.9,7.1,6.4,5.7,null,null,4.0,5.0,4.1,4.9,4.5,null,null,3.9,3.9,null,null,4.0,null,null,null,null,null,null,3.0,null,3.8,null,null,null,null,null,null,null,3.3,null,null,null,5.0,null,null,null,null,null,null,null,null,null,null,null,null,null,7.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"clicks":[0,0,0,0,0,0,0,3,0,0,0,0,0,0,3,2,0,0,8,2,3,2,6,0,0,3,1,1,2,3,0,0,6,1,1,0,0,0,0,3,1,2,2,0,0,0,0,2,3,1,4,0,0,1,2,0,2,0,0,0,3,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,2,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"impressions":[0,0,0,0,0,0,0,13,11,0,0,13,12,11,20,9,2,0,24,14,12,8,17,0,0,12,9,14,10,18,0,0,20,13,6,13,12,0,0,25,20,18,19,13,0,0,9,18,13,10,17,0,0,9,14,13,11,15,0,0,21,8,23,13,13,0,0,14,7,17,12,12,0,0,3,12,19,8,21,0,0,19,10,0,0,2,0,0,0,0,0,0,2,0,4,0,0,0,0,0,0,0,3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"pos":[null,4.3,5.1,5.2,5.7,6.5,5.8,5.6,5.7,4.6,5.7,4.5,3.9,3.4,null,4.2,null,7.0,null,null,null],"clicks":[0,3,5,21,10,8,8,10,5,6,0,4,1,0,0,0,0,0,0,0,0],"impressions":[0,24,67,75,63,64,95,67,62,78,62,63,31,6,0,6,0,2,0,0,0]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"pos":[5.2,5.9,4.8,3.8,7.0],"clicks":[39,31,11,0,0],"impressions":[229,288,234,12,2]}},"hire social media manager":{"daily":{"dates":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-17","2026-01-18","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-24","2026-01-25","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-01-31","2026-02-01","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-07","2026-02-08","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-14","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-02-28","2026-03-01","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-07","2026-03-08","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-14","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-21","2026-03-22","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-03","2026-04-04","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-18","2026-04-19","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-09","2026-05-10","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-16","2026-05-17","2026-05-18"],"pos":[5.3,8.6,13.4,4.2,5.0,4.3,4.3,4.2,14.7,13.0,15.9,6.6,12.1,10.6,7.0,13.6,11.5,6.8,6.4,6.0,12.9,6.9,6.8,12.3,6.1,7.2,7.4,11.9,7.3,7.5,6.0,6.5,6.3,6.8,5.7,6.0,5.5,5.8,5.8,5.4,4.7,5.6,6.8,8.3,11.2,11.2,15.4,7.5,9.2,10.6,7.6,7.6,8.2,9.4,7.1,10.3,9.4,8.6,6.0,5.8,6.8,5.0,5.6,5.6,6.2,7.2,8.2,7.4,5.7,9.0,11.3,6.9,8.0,7.1,4.6,6.9,8.8,7.5,6.6,6.0,6.0,5.6,6.1,5.3,6.3,6.1,5.2,4.8,5.9,6.4,6.7,6.2,5.9,6.1,6.1,6.6,6.5,7.7,8.5,8.3,8.7,8.4,9.0,8.8,9.4,9.9,10.5,10.4,10.0,10.0,10.9,10.7,10.8,10.6,10.6,10.2,10.8,11.8,11.9,12.8,11.9,12.1,12.1,12.0,11.5,12.4,11.4,12.0,11.6,11.6,12.0,11.6,11.9,12.3,11.0,11.0,11.4,11.5],"clicks":[0,0,0,0,0,0,1,2,3,1,0,3,1,1,2,0,0,0,5,0,4,3,2,0,0,1,3,1,2,2,1,0,0,1,3,1,1,0,0,1,3,0,1,1,0,0,1,0,0,1,0,1,0,1,2,2,1,0,0,0,2,1,1,1,0,0,0,2,0,0,1,1,0,0,0,0,1,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"impressions":[58,29,52,41,47,39,63,66,67,63,49,63,65,50,67,61,46,41,73,56,76,79,71,48,46,49,77,70,66,56,59,44,63,50,65,67,63,33,57,69,69,67,76,50,137,101,54,54,56,63,44,42,39,59,57,67,65,54,62,52,68,65,55,66,64,41,34,55,63,61,53,34,35,17,50,72,61,63,66,49,46,60,87,48,49,46,51,37,53,35,49,35,44,44,37,47,58,41,60,47,41,35,41,49,44,40,37,42,30,24,35,22,42,45,32,31,29,24,34,26,30,23,33,45,42,30,43,32,32,35,38,27,35,33,35,37,28,33]},"weekly":{"dates":["2025-12-29","2026-01-05","2026-01-12","2026-01-19","2026-01-26","2026-02-02","2026-02-09","2026-02-16","2026-02-23","2026-03-02","2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18"],"pos":[7.9,8.8,9.7,8.2,7.7,6.0,7.6,9.4,8.1,6.4,7.9,6.6,5.6,6.2,7.8,9.7,10.5,11.9,11.8,11.6,11.5],"clicks":[0,7,7,14,10,6,6,3,6,5,4,1,3,0,1,0,0,0,0,0,0],"impressions":[180,394,393,449,421,398,569,352,416,393,318,407,378,297,329,283,231,199,259,233,33]},"monthly":{"dates":["2026-01","2026-02","2026-03","2026-04","2026-05"],"pos":[8.6,7.8,6.6,9.2,11.7],"clicks":[38,21,13,1,0],"impressions":[1793,1727,1636,1165,611]}}}};
+const PROJ=[
+  {key:"shopify", label:"Shopify Developers",       color:"#0f8a6e"},
+  {key:"smm",     label:"Social Media Managers",     color:"#d44d8a"},
+  {key:"webflow", label:"Webflow Designers",         color:"#c47a1a"},
+];
+
+var CUR="shopify", TL={t:"day",p:"day",kw:"day"}, AKWI=0, charts={};
+var BLUE="#185fa5", TEAL="#0f8a6e", MUTED="rgba(0,0,0,0.28)";
+var MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function fmtLbl(d,g){
+  var dt=new Date(d+"T00:00:00");
+  if(g==="month") return MO[dt.getMonth()]+"'"+String(dt.getFullYear()).slice(2);
+  if(g==="week")  return MO[dt.getMonth()]+" "+dt.getDate();
+  return (dt.getMonth()+1)+"/"+dt.getDate();
+}
+function gd(key,g){ return GSC[key][g==="day"?"daily":g==="week"?"weekly":"monthly"]; }
+function cw(n,g){ return g==="month"?Math.max(480,n*90):g==="week"?Math.max(700,n*55):Math.max(1000,n*11); }
+function matchLink(l,d,g){
+  if(g==="day") return l.date===d;
+  if(g==="week"){var ld=new Date(l.date+"T00:00:00"),wd=new Date(d+"T00:00:00"),df=(ld-wd)/86400000;return df>=0&&df<7;}
+  return l.date.startsWith(d);
+}
+function lMarks(links,dates,g){ return dates.map(function(d){return links.some(function(l){return matchLink(l,d,g);})?1:null;}); }
+function mLinks(links,d,g){ return links.filter(function(l){return matchLink(l,d,g);}); }
+function dc(c){if(charts[c]){try{charts[c].destroy();}catch(e){}charts[c]=null;}}
+var base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+var xS={grid:{color:"rgba(0,0,0,0.04)"},ticks:{color:MUTED,font:{size:10},maxTicksLimit:20,maxRotation:45}};
+
+function buildTraffic(){
+  dc("t");
+  var g=TL.t, d=gd(CUR,g), links=LINKS[CUR]||[];
+  var ga4d=GA4[CUR][g==="day"?"daily":g==="week"?"weekly":"monthly"];
+  var labels=d.dates.map(function(x){return fmtLbl(x,g);});
+  var marks=lMarks(links,d.dates,g);
+  var col=PROJ.find(function(p){return p.key===CUR;}).color;
+  document.getElementById("si-t").style.width=cw(labels.length,g)+"px";
+  charts.t=new Chart(document.getElementById("trafficChart"),{
+    data:{labels:labels,datasets:[
+      {type:"line",data:ga4d,borderColor:col,backgroundColor:col+"12",fill:true,tension:0.3,pointRadius:0,yAxisID:"y",label:"GA4 sessions",borderWidth:2.5},
+      {type:"line",data:d.impressions,borderColor:"#8b5cf6",backgroundColor:"transparent",fill:false,tension:0.3,pointRadius:0,yAxisID:"y2",label:"Impressions",borderWidth:2},
+      {type:"bar",data:d.clicks,backgroundColor:BLUE+"bb",borderColor:BLUE,borderWidth:0,yAxisID:"y",label:"GSC clicks",barThickness:g==="day"?3:g==="week"?8:22},
+      {type:"bar",data:marks,backgroundColor:TEAL+"dd",borderColor:TEAL,borderWidth:1,yAxisID:"y3",barThickness:g==="day"?4:g==="week"?10:24,label:"Link"}
+    ]},
+    options:Object.assign({},base,{scales:{
+      x:xS,
+      y:{grid:{color:"rgba(0,0,0,0.05)"},ticks:{color:MUTED,font:{size:11},callback:function(v){return v>=1000?Math.round(v/1000)+"K":v;}},title:{display:true,text:"Sessions / Clicks",color:MUTED,font:{size:10}}},
+      y2:{position:"right",grid:{display:false},ticks:{color:"rgba(139,92,246,0.6)",font:{size:10},callback:function(v){return v>=1000?Math.round(v/1000)+"K":v;}},title:{display:true,text:"Impressions",color:"rgba(139,92,246,0.6)",font:{size:10}}},
+      y3:{display:false,max:2}
+    },plugins:{legend:{display:false},tooltip:{callbacks:{
+      title:function(ctx){return ctx[0].label;},
+      label:function(ctx){
+        if(ctx.datasetIndex===0) return " GA4 sessions: "+ctx.raw;
+        if(ctx.datasetIndex===1) return " Impressions: "+ctx.raw.toLocaleString();
+        if(ctx.datasetIndex===2) return " GSC clicks: "+ctx.raw;
+        var ml=mLinks(LINKS[CUR]||[],gd(CUR,TL.t).dates[ctx.dataIndex],TL.t);
+        if(!ml.length) return null;
+        return ml.map(function(l){return " Link — DR"+l.dr+": "+l.anchor;});
+      },
+      filter:function(i){return i.raw!==null&&i.raw!==0||i.datasetIndex===3;}
+    }}}})
+  });
+}
+
+function buildPos(){
+  dc("p");
+  var g=TL.p, d=gd(CUR,g), links=LINKS[CUR]||[];
+  var labels=d.dates.map(function(x){return fmtLbl(x,g);});
+  var marks=lMarks(links,d.dates,g);
+  var col=PROJ.find(function(p){return p.key===CUR;}).color;
+  document.getElementById("si-p").style.width=cw(labels.length,g)+"px";
+  charts.p=new Chart(document.getElementById("posChart"),{
+    data:{labels:labels,datasets:[
+      {type:"line",data:d.pos,borderColor:TEAL,backgroundColor:"rgba(15,138,110,0.07)",fill:true,tension:0.3,pointRadius:0,yAxisID:"y",spanGaps:true},
+      {type:"bar",data:marks,backgroundColor:col+"99",borderColor:col,borderWidth:1,yAxisID:"y2",barThickness:g==="day"?3:g==="week"?8:22}
+    ]},
+    options:Object.assign({},base,{scales:{
+      x:xS,
+      y:{reverse:true,grid:{color:"rgba(0,0,0,0.05)"},ticks:{color:MUTED,font:{size:11}},title:{display:true,text:"Avg position (lower = better)",color:MUTED,font:{size:10}}},
+      y2:{display:false,max:2}
+    },plugins:{legend:{display:false},tooltip:{callbacks:{
+      title:function(ctx){return ctx[0].label;},
+      label:function(ctx){
+        if(ctx.datasetIndex===0) return " Position: "+ctx.raw;
+        var ml=mLinks(LINKS[CUR]||[],gd(CUR,TL.p).dates[ctx.dataIndex],TL.p);
+        return ml.map(function(l){return " Link - DR"+l.dr+": "+l.anchor;});
+      },
+      filter:function(i){return i.raw!==null;}
+    }}}})
+  });
+}
+
+function posClass(p){ return p<=10?"pos-good":p<=20?"pos-mid":"pos-low"; }
+
+var TRAFFIC_INSIGHTS={"shopify":"<strong>526 clicks</strong> from <strong>349,784 impressions</strong> &nbsp;&middot;&nbsp; Avg CTR: <strong>0.15%</strong> &nbsp;&middot;&nbsp; Position improved from <strong>16.8 &rarr; 10.3</strong> (Jan &rarr; Apr 2026).<br><br>Position improved steadily through Q1, with the sharpest gains in Feb\u2013Apr. Your 3 links (DR 61, 48, 58) landed in Feb\u2013Mar and the position did improve in that window. However, clicks were already trending up before the first link (97 in Jan, 115 in Feb), so seasonal demand or other ongoing SEO work likely also contributed. The most actionable finding is the <strong>0.15% CTR</strong> \u2014 the page gets significant impressions but isn\u2019t converting them into clicks. A stronger title tag or meta description could compound the position gains already made.","smm":"<strong>487 clicks</strong> from <strong>108,112 impressions</strong> &nbsp;&middot;&nbsp; Avg CTR: <strong>0.45%</strong> &nbsp;&middot;&nbsp; Position improved from <strong>15.5 &rarr; 10.8</strong> in Mar, then softened to 13.8 in May.<br><br>Position improved noticeably in March, coinciding with your 4-link burst (avg DR 50). But clicks <em>declined</em> after the links \u2014 from 147 in Feb to 62 in Apr and 22 in May. This is worth flagging honestly: the link campaign may have contributed to rankings, but click volume dropped regardless. This is more likely explained by a SERP layout change, increased competition, or a seasonal Q2 dip for this topic than by a link-building issue. Position softening in May (13.8) is worth monitoring closely over the next 60 days.","webflow":"<strong>189 clicks</strong> from <strong>106,464 impressions</strong> &nbsp;&middot;&nbsp; Avg CTR: <strong>0.18%</strong> &nbsp;&middot;&nbsp; Position <strong>unchanged at ~20\u201321</strong> across the full period.<br><br>6 links were acquired Feb\u2013May (avg DR 48.8), yet both clicks and position have trended downward since February \u2014 clicks dropped from 63 in Feb to 15 in May. It would be inaccurate to attribute positive movement to these links; the data doesn\u2019t support it yet. Links typically take 3\u20136 months to fully influence rankings, so the May links are too recent to evaluate. The broader downward trend likely reflects competitive pressure or algorithm volatility in the Webflow design space. Content improvements alongside the link building work may be needed to unlock movement on this page."};
+function renderProject(key){
+  CUR=key;
+  TL={t:"day",p:"day",kw:"day"};
+  document.querySelectorAll(".tl-btn").forEach(function(b){b.classList.toggle("active",b.textContent==="Day");});
+
+  var gsc=GSC[key], ga4=GA4[key], links=LINKS[key]||[];
+  var proj=PROJ.find(function(p){return p.key===key;});
+
+  // Latest month position
+  var mo=gsc.monthly;
+  var lastPos=mo.pos[mo.pos.length-1];
+  var lastMo=mo.dates[mo.dates.length-1];
+  var totalClicks=gsc.daily.clicks.reduce(function(a,b){return a+b;},0);
+
+  // Metrics
+  document.getElementById("m1").textContent=totalClicks.toLocaleString();
+  document.getElementById("m2").textContent=lastPos?lastPos.toFixed(1):"-";
+  document.getElementById("m2s").textContent="as of "+lastMo;
+  document.getElementById("m3").textContent=ga4.sessions_total.toLocaleString();
+  document.getElementById("m4").textContent=links.length;
+
+  // Labels
+  document.getElementById("lbl-traffic").textContent=proj.label+" - organic sessions, clicks & impressions";
+  document.getElementById("lbl-pos").textContent=proj.label+" - average keyword position";
+  document.getElementById("lbl-kw").textContent=proj.label+" - top ranking keywords from GSC";
+  document.getElementById("lbl-ga4").textContent=proj.label+" - organic sessions (GA4)";
+  document.getElementById("lbl-bd").textContent=proj.label+" - acquired links";
+
+  // KW pills
+  var kwPills=document.getElementById("kwPills");
+  kwPills.innerHTML="";
+  var kwKeys=Object.keys(KW_DATA[CUR]||{});
+  var kwCols=[CUR==="shopify"?"#0f8a6e":CUR==="smm"?"#d44d8a":"#c47a1a","#185fa5"];
+  kwKeys.forEach(function(kw,i){
+    var c=kwCols[i%kwCols.length];
+    var btn=document.createElement("button");
+    btn.className="kw-pill"+(i===0?" active":"");
+    if(i===0){btn.style.background=c;btn.style.borderColor=c;btn.style.color="#fff";}
+    btn.dataset.idx=i; btn.dataset.color=c; btn.textContent=kw;
+    btn.onclick=function(){
+      document.querySelectorAll(".kw-pill").forEach(function(b){b.classList.remove("active");b.style.background="";b.style.borderColor="";b.style.color="";});
+      this.classList.add("active");this.style.background=this.dataset.color;this.style.borderColor=this.dataset.color;this.style.color="#fff";
+      buildKw(+this.dataset.idx);
+    };
+    kwPills.appendChild(btn);
+  });
+  AKWI=0;
+
+  document.getElementById("ll-link").style.background=TEAL;
+  if(document.getElementById("ll-sessions")) document.getElementById("ll-sessions").style.background=proj.color;
+  document.getElementById("ll-plink").style.background=proj.color;
+
+  // Traffic insight
+  var totalImpr=gsc.daily.impressions.reduce(function(a,b){return a+b;},0);
+  var avgCTR=totalClicks/totalImpr*100;
+  var ga4Total=GA4[key].sessions_total||GA4[key].sessions||0;
+  document.getElementById("ins-traffic").innerHTML="<strong>Jan 1 – May 20, 2026</strong> &nbsp;·&nbsp; "+"<strong>"+ga4Total.toLocaleString()+" GA4 sessions</strong> &nbsp;·&nbsp; "+"<strong>"+totalClicks.toLocaleString()+" GSC clicks</strong> &nbsp;·&nbsp; "+"<strong>"+totalImpr.toLocaleString()+" impressions</strong> &nbsp;·&nbsp; "+"Avg CTR: <strong>"+avgCTR.toFixed(2)+"%</strong>"+"<hr style=\"border:none;border-top:1px solid rgba(0,0,0,0.08);margin:.7rem 0\">"
+    +TRAFFIC_INSIGHTS[key];
+
+  // Position insight
+  var firstPos=mo.pos[0], posChange=(firstPos-lastPos).toFixed(1);
+  var dir=posChange>0?"improved":"declined";
+  document.getElementById("ins-pos").innerHTML=
+    "Position <strong>"+dir+" "+Math.abs(posChange)+" spots</strong> from "+firstPos+" (Jan 2026) to "+lastPos+" ("+lastMo+"). Lower is better — position 1 = top of Google results.";
+
+  // Keywords table
+  var kwData=GSC[key] && GSC[key].queries ? GSC[key].queries : [];
+  document.getElementById("kw-table-wrap").innerHTML=kwData.length?
+    "<table class=\"tbl\"><thead><tr><th>Keyword</th><th>Clicks</th><th>Impressions</th><th>CTR %</th><th>Avg position</th></tr></thead><tbody>"+
+    kwData.map(function(r){
+      return "<tr><td style=\"font-weight:500\">"+r.kw+"</td><td class=\"mono\">"+r.clicks+"</td><td class=\"mono\">"+r.impressions.toLocaleString()+"</td><td class=\"mono\">"+r.ctr+"%</td><td><span class=\"pos-badge "+posClass(r.pos)+"\">#"+r.pos+"</span></td></tr>";
+    }).join("")+
+    "</tbody></table><div class=\"insight\" style=\"margin-top:10px\">Keyword data covers the full 16-month GSC window (not just 2026). Positions reflect the current average across that period.</div>"
+    :"<div style=\"padding:1.5rem;text-align:center;color:var(--t3)\">No keyword data available</div>";
+
+  // GA4 cards
+  document.getElementById("ga4-grid").innerHTML=[
+    {val:ga4.sessions_total.toLocaleString(),lbl:"Organic sessions"},
+    {val:ga4.active_users.toLocaleString(),lbl:"Active users"},
+    {val:ga4.new_users.toLocaleString(),lbl:"New users"},
+    {val:Math.round(ga4.avg_eng)+"s",lbl:"Avg engagement time"},
+  ].map(function(c){
+    return "<div class=\"ga4-card\"><div class=\"ga4-val\">"+c.val+"</div><div class=\"ga4-lbl\">"+c.lbl+"</div></div>";
+  }).join("");
+  document.getElementById("ins-ga4").innerHTML=
+    "<strong>"+ga4.date_range+"</strong> &nbsp;|&nbsp; "+ga4.key_events+" key events recorded. Avg engagement time of "+Math.round(ga4.avg_eng)+"s indicates users are actively reading the page. Data filtered to the target landing page only via GA4 export.";
+
+  // GSC vs GA4 comparison
+  var ratio=(ga4.sessions_total/totalClicks*100).toFixed(0);
+  document.getElementById("ins-compare").innerHTML=
+    "<strong>"+totalClicks.toLocaleString()+" GSC clicks</strong> vs <strong>"+ga4.sessions_total.toLocaleString()+" GA4 sessions</strong> &mdash; "+
+    "GA4 sessions represent ~"+ratio+"% of GSC clicks. A ratio under 100% is normal: GSC counts every click to the page while GA4 counts sessions which may be filtered, de-duped, or blocked by ad blockers. Large discrepancies (below 60%) may indicate a GA4 tracking gap worth investigating.";
+
+  // Link breakdown
+  document.getElementById("bd-body").innerHTML=links.map(function(l){
+    var dc2=l.dr>=60?TEAL:l.dr>=40?BLUE:MUTED;
+    return "<tr><td class=\"mono\">"+l.date+"</td><td><span style=\"background:"+dc2+";color:#fff;font-family:DM Mono,monospace;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px\">"+l.dr+"</span></td><td style=\"max-width:260px\">"+l.anchor+"</td><td><span class=\"badge\" style=\"background:"+(l.value==="Very valuable"?"#e1f5ee;color:#085041":l.value==="Valuable"?"#e6f1fb;color:#0c447c":"#f0efe9;color:#6b6960")+"\">"+ l.value+"</span></td><td class=\"mono\">"+l.adj.toLocaleString()+"</td></tr>";
+  }).join("");
+  document.getElementById("ins-bd").innerHTML=
+    links.length+" links total &nbsp;|&nbsp; Avg DR: "+(links.reduce(function(s,l){return s+l.dr;},0)/Math.max(links.length,1)).toFixed(1)+
+    " &nbsp;|&nbsp; Total adj. pts: "+links.reduce(function(s,l){return s+l.adj;},0).toLocaleString();
+
+  setTimeout(function(){buildTraffic();buildPos();if(document.getElementById('tab-kwtrack').classList.contains('active'))buildKw(0);},20);
+}
+
+
+function buildKw(kwIdx){
+  dc("kw");
+  AKWI=kwIdx;
+  var proj=PROJ.find(function(p){return p.key===CUR;});
+  var kwKeys=Object.keys(KW_DATA[CUR]||{});
+  if(!kwKeys.length) return;
+  var kw=kwKeys[kwIdx];
+  var g=TL.kw;
+  var d=KW_DATA[CUR][kw][g==="day"?"daily":g==="week"?"weekly":"monthly"];
+  var links=LINKS[CUR]||[];
+  var labels=d.dates.map(function(x){return fmtLbl(x,g);});
+  var marks=lMarks(links,d.dates,g);
+  var col=proj.color;
+  document.getElementById("kw-leg-sq").style.background=col;
+  document.getElementById("kw-leg-sq2").style.background=col+"55";
+  document.getElementById("ll-kwlink").style.background=proj.color;
+  document.getElementById("kw-leg-lbl").textContent=kw+" — position";
+  document.getElementById("si-kw").style.width=cw(labels.length,g)+"px";
+  charts.kw=new Chart(document.getElementById("kwChart"),{
+    data:{labels:labels,datasets:[
+      {type:"line",data:d.pos,borderColor:col,backgroundColor:col+"18",fill:true,tension:0.3,pointRadius:g==="day"?0:3,pointBackgroundColor:col,spanGaps:true,yAxisID:"y"},
+      {type:"bar",data:d.clicks,backgroundColor:col+"55",borderColor:col+"88",borderWidth:1,yAxisID:"y2"},
+      {type:"bar",data:marks,backgroundColor:TEAL+"cc",borderColor:TEAL,borderWidth:1,yAxisID:"y3",barThickness:g==="day"?3:g==="week"?8:22}
+    ]},
+    options:Object.assign({},base,{scales:{
+      x:xS,
+      y:{reverse:true,grid:{color:"rgba(0,0,0,0.05)"},ticks:{color:MUTED,font:{size:11}},title:{display:true,text:"Position (lower = better)",color:MUTED,font:{size:10}}},
+      y2:{position:"right",grid:{display:false},ticks:{color:MUTED,font:{size:10}},title:{display:true,text:"Clicks",color:MUTED,font:{size:10}}},
+      y3:{display:false,max:2}
+    },plugins:{legend:{display:false},tooltip:{callbacks:{
+      title:function(ctx){return ctx[0].label;},
+      label:function(ctx){
+        if(ctx.datasetIndex===0) return ctx.raw!==null?" Position: "+ctx.raw:" No data";
+        if(ctx.datasetIndex===1) return " Clicks: "+ctx.raw;
+        var ml=mLinks(LINKS[CUR]||[],KW_DATA[CUR][kw][TL.kw==="day"?"daily":TL.kw==="week"?"weekly":"monthly"].dates[ctx.dataIndex],TL.kw);
+        return ml.map(function(l){return " Link - DR"+l.dr+": "+l.anchor;});
+      },
+      filter:function(i){return i.raw!==null;}
+    }}}})
+  });
+  // Insight
+  var validPos=d.pos.filter(function(v){return v!==null;});
+  var firstPos=validPos[0], lastPos=validPos[validPos.length-1];
+  var totalClicks=d.clicks.reduce(function(a,b){return a+b;},0);
+  var change=firstPos&&lastPos?(firstPos-lastPos).toFixed(1):null;
+  var insText=change?
+    "<strong>"+kw+"</strong> &mdash; position "+(change>0?"improved":"declined")+" <strong>"+Math.abs(change)+" spots</strong> ("+firstPos+" &rarr; "+lastPos+") with <strong>"+totalClicks+" total clicks</strong> in 2026.":
+    "<strong>"+kw+"</strong> &mdash; <strong>"+totalClicks+" clicks</strong> in 2026. Position data available for "+validPos.length+" of "+d.pos.length+" days (GSC only shows position on days the keyword appeared in search results).";
+  document.getElementById("ins-kwtrack").innerHTML=insText;
+}
+function setTL(ck,gran,btn){
+  btn.closest(".tl-toggle").querySelectorAll(".tl-btn").forEach(function(b){b.classList.remove("active");});
+  btn.classList.add("active");
+  TL[ck]=gran;
+  if(ck==="t") buildTraffic(); else if(ck==="p") buildPos(); else buildKw(AKWI);
+}
+function switchTab(id,btn){
+  document.querySelectorAll(".tab-content").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.remove("active");});
+  document.getElementById("tab-"+id).classList.add("active");
+  btn.classList.add("active");
+  if(id==="kwtrack") setTimeout(function(){buildKw(AKWI);},30);
+}
+function buildProjBar(){
+  var bar=document.getElementById("projBar");
+  PROJ.forEach(function(d){
+    var btn=document.createElement("button");
+    btn.className="proj-btn"+(d.key==="shopify"?" active":"");
+    btn.innerHTML="<span class=\"proj-dot\" style=\"background:"+d.color+"\"></span>"+d.label;
+    btn.onclick=function(){
+      document.querySelectorAll(".proj-btn").forEach(function(b){b.classList.remove("active");});
+      this.classList.add("active");
+      document.querySelectorAll(".tab-content").forEach(function(t){t.classList.remove("active");});
+      document.querySelectorAll(".tab-btn").forEach(function(b){b.classList.remove("active");});
+      document.getElementById("tab-traffic").classList.add("active");
+      document.querySelector(".tab-btn").classList.add("active");
+      renderProject(d.key);
+    };
+    bar.appendChild(btn);
+  });
+}
+document.querySelectorAll(".chart-scroll-wrap").forEach(function(el){
+  var isDown=false,startX,scrollLeft;
+  el.addEventListener("mousedown",function(e){isDown=true;startX=e.pageX-el.offsetLeft;scrollLeft=el.scrollLeft;});
+  el.addEventListener("mouseleave",function(){isDown=false;});
+  el.addEventListener("mouseup",function(){isDown=false;});
+  el.addEventListener("mousemove",function(e){if(!isDown)return;e.preventDefault();el.scrollLeft=scrollLeft-(e.pageX-el.offsetLeft-startX);});
+});
+buildProjBar();
+renderProject("shopify");
+</script>
+</body>
+</html>
